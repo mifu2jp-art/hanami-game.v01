@@ -111,6 +111,18 @@ button:disabled{opacity:.45;cursor:default}
 </style>
 <div id="ly" hidden><div><b></b><i></i></div></div>
 <div id="sk" hidden></div>
+<style>
+#jp{position:absolute;inset:0;pointer-events:none;overflow:hidden;perspective:700px;animation:jo 2.6s both}
+#jp i{position:absolute;left:50%;top:42%;width:170vmax;height:170vmax;margin:-85vmax;background:repeating-conic-gradient(#ffe45c 0 9deg,#ff5f9e00 9deg 18deg);-webkit-mask:radial-gradient(#000c,#0000 34%);mask:radial-gradient(#000c,#0000 34%);animation:jr 2.6s linear both}
+#jp b{position:absolute;left:0;right:0;top:42%;margin-top:-.62em;text-align:center;font:400 min(27vw,190px)/1.2 "Dela Gothic One",sans-serif;white-space:nowrap;letter-spacing:-.04em;color:#ffb3cc;animation:jz .75s cubic-bezier(.2,1.5,.4,1) both,jf 1.1s .75s ease-in-out infinite alternate}
+#jp u{position:absolute;left:0;right:0;top:0;text-decoration:none;color:#a3122f;-webkit-text-stroke:.09em #6d0c22;paint-order:stroke fill}
+#jp s{position:absolute;left:0;right:0;top:0;text-decoration:none;background:linear-gradient(#fff 22%,#ffe45c 48%,#ff9a2e 74%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#jp em{position:absolute;left:0;right:0;top:0;font-style:normal;color:#d42e2a;-webkit-text-stroke:.1em #fff}
+@keyframes jz{0%{transform:translateZ(520px) rotateX(-70deg) scale(.2);opacity:0}60%{opacity:1}100%{transform:rotateX(14deg) rotateY(-10deg) rotate(-5deg)}}
+@keyframes jf{from{transform:rotateX(14deg) rotateY(-10deg) rotate(-5deg)}to{transform:rotateX(8deg) rotateY(12deg) rotate(-3deg) scale(1.04)}}
+@keyframes jr{to{transform:rotate(50deg)}}@keyframes jo{0%,84%{opacity:1}100%{opacity:0}}
+</style>
+<div id="jp" hidden aria-hidden="true"><i></i><b></b></div>
 <canvas id="g3" hidden role="img" aria-label="夜桜の下、テレビの取材班にマイクを向けられる3D場面"></canvas>
 <div id="o3" hidden>
   <div class="vg"></div><div class="rec"><span><i></i>収録中</span><span>ニュース花道</span></div>
@@ -338,7 +350,7 @@ function panel(h,text,btn,o={}){
  p.append(b);p.scrollTop=0;ui()}
 function pass(){ // 1組との会話が終わるごとに30分進める
  if(!foc||!foc.u.any)return;const a=S.t;S.t+=RULE.meetMin;const e=$('sk');e.textContent=S.t>=RULE.tv?'そして、夜9時をまわった':`${RULE.meetMin}分後　${hh(S.t)}`;e.hidden=true;void e.offsetWidth;e.hidden=false}
-function close(){S.go=1;pass();$('p').hidden=true;$('nav').hidden=false;busy=false;foc=null;ui();if(after){const f=after;after=null;f()}}
+function close(){settle();$('jp').hidden=true;S.go=1;pass();$('p').hidden=true;$('nav').hidden=false;busy=false;foc=null;ui();if(after){const f=after;after=null;f()}}
 let foc=null;
 const emo=(n,e)=>{n.em=e;n.emo=2.2};
 
@@ -367,12 +379,16 @@ function act2(n,a){
  const m=c===1?1:.5,bad=r[0]>0||(r[2]>=6&&r[1]<3);n.g=cl(n.g+r[0]*m,0,10);if(bad)n.pt--;
  emo(n,bad?'…':a==='sing'?'♪':'！');bad?sfx.bad():a==='sing'?sfx.good():a==='drink'?sfx.kan():sfx.good();
  meet(n,r[2+c],add(r[1]*m,r[2]*(c===1||r[2]>0?1:.3)))}
+function settle(){ // 案内のボタンを押した時点で、初めてシートへ移す
+ const n=S.join&&S.n.find(q=>q.id===S.join);S.join=0;if(!n)return;S.guests.push(n.k);S.done[n.k]=1;S.n=S.n.filter(q=>q!==n)}
+$('jp').lastElementChild.innerHTML=Array.from({length:12},(_,i)=>`<u style="transform:translate(${(12-i)*.0075}em,${(12-i)*.0125}em)">合流！</u>`).join('')+'<em>合流！</em><s>合流！</s>';
+function joinPop(){const e=$('jp');e.hidden=true;void e.offsetWidth;e.hidden=false}
 function invite(n){
  const T=TYPES[n.k];n.u.any=1;
  if(Math.random()<rate(n)){
-  const ch=add(5+T.guard*2.2,1);S.score+=T.guard*60;S.guests.push(n.k);S.done[n.k]=1;S.n=S.n.filter(q=>q!==n);sfx.join();burst(S.hero.x,S.hero.y-60);
+  const ch=add(5+T.guard*2.2,1);S.score+=T.guard*60;S.join=n.id;n.em='♪';n.emo=1e9;sfx.join();for(const d of[-50,0,50])burst(S.hero.x+d,S.hero.y-90);joinPop();
   if(n.k==='shinjin'||n.k==='ol'){S.beer+=3;ch.push(['差し入れ 缶+3','good'])}
-  return panel(T.name+'が合流！',T.ok,[['シートへ案内する',()=>{S.hero.x=HOME.x+20;S.hero.y=HOME.y-70;S.hero.tx=null;close()},'','k']],{ch})}
+  return panel(T.name+'が合流！',T.ok,[['シートへ案内する',()=>{settle();S.hero.x=HOME.x+20;S.hero.y=HOME.y-70;S.hero.tx=null;close()},'','k']],{ch})}
  n.pt--;n.g=Math.min(10,n.g+.7);emo(n,'…');sfx.bad();meet(n,T.ng,add(0,T.never?4:2+T.guard*.9))}
 
 function sung(id){const K=TUNES[id],again=S.t-S.song<20,g=heads(),lv=lit()>.75?2:lit()>.1?1:0,k=K.ex*(1+lv*.2)*(S.stick&&lv?1.3:1);S.song=S.t;S.mateEmo=2.5;
@@ -410,6 +426,7 @@ function events(){
  if(!f.ann&&S.t>=1225){f.ann=1;return panel('園内放送','「……ザザッ……お客様に……ザッ……9時……ザザッ……は……ザッ……いたします……」\n\n宴会の声で、よく聞こえなかった。',[['いま何か言ってた？',close,'','k']])}
 }
 function tvCrew(){
+ settle();$('jp').hidden=true;
  S.f.tv=1;S.hero.x=HOME.x+40;S.hero.y=HOME.y-66;S.hero.tx=null;foc=null;
  if(window.THREE&&window.Scene3D){busy=true;$('hud').hidden=$('nav').hidden=$('p').hidden=$('sk').hidden=true;
   const G=S.guests.flatMap(k=>TYPES[k].looks),O=Object.keys(TYPES).filter(k=>!S.guests.includes(k)&&k!=='family').flatMap(k=>TYPES[k].looks);
@@ -580,7 +597,7 @@ function draw(){
  // 奥行き順に描く
  const Q=[];const put=(y,f)=>Q.push([y,f]);
  for(const q of crowd)put(q.y-60,()=>{man(c,q.o,q.x,q.y,{walk:1,dir:q.d,up:SHOW&&SHOW.lv>1&&q.v>24})});
- for(const q of S.n){const T=TYPES[q.k],s=q.st==='sit'||q.st==='closed';T.looks.forEach((o,i)=>{const dx=s?(i-(T.looks.length-1)/2)*52:-34*i*q.dir,yy=q.y+(i%2?-7:4);put(yy,()=>man(c,o,q.x+dx,yy,{sit:s,walk:!s&&q!==foc,up:SHOW&&(q===foc||SHOW.lv>1&&s),hop:SHOW&&q===foc?6:0,dir:s&&q!==foc?(i%2?-1:1):q.dir,em:SHOW&&q===foc?'♪':q.emo>0?q.em:'',can:s&&o.s>.8&&!o.inst}))});
+ for(const q of S.n){const T=TYPES[q.k],s=q.st==='sit'||q.st==='closed';T.looks.forEach((o,i)=>{const dx=s?(i-(T.looks.length-1)/2)*52:-34*i*q.dir,yy=q.y+(i%2?-7:4);put(yy,()=>man(c,o,q.x+dx,yy,{sit:s,walk:!s&&q!==foc,up:q.id===S.join||SHOW&&(q===foc||SHOW.lv>1&&s),hop:q.id===S.join?8:SHOW&&q===foc?6:0,dir:s&&q!==foc?(i%2?-1:1):q.dir,em:SHOW&&q===foc?'♪':q.emo>0?q.em:'',can:s&&o.s>.8&&!o.inst}))});
   if(!busy||q===foc)put(q.y+1,()=>{const top=q.y-(s?88:108);if(q.emo>0)emote(q.em,q.x+22,top-16);else if(S.on&&!busy)label(T.name,q.x,top,q.st==='closed'?'#cbbfc4':'#fff8f6')})}
  if(S.pass){const p=S.pass;for(const i of[0,1])put(462+i*3,()=>{c.strokeStyle='#ffffff99';c.lineWidth=3;for(let j=0;j<4;j++){c.beginPath();c.moveTo(p.x-p.d*(62*i+34),405+j*13);c.lineTo(p.x-p.d*(62*i+66+j%2*26),405+j*13);c.stroke()}man(c,CREW[i],p.x-p.d*62*i,462+i*3,{walk:1,run:1,dir:p.d});})}
  if(SHOW)put(SHOW.mode==='all'?HOME.y-70:Math.min(h.y,foc?foc.y-9:h.y)-1,()=>{c.fillStyle=`rgba(24,6,70,${(.42+SHOW.lv*.06)*zk})`;c.fillRect(cam-5,cy-5,vw+10,vh+10)});
@@ -632,7 +649,7 @@ const keys={};addEventListener('keydown',e=>{if(!S.on||busy)return;keys[e.key]=1
 $('snd').onclick=()=>{snd=!snd;if(sbus)sbus.gain.value=snd?1.1:0;if(bus&&AC)bus.gain.setTargetAtTime(snd&&bgm!=='off'?1:0,AC.currentTime,.03);$('snd').textContent=snd?'音 入':'音 切';$('snd').setAttribute('aria-pressed',snd)};
 function loadThree(){if(window.THREE||loadThree.p)return;const e=loadThree.p=document.createElement('script');e.src='lib/three.min.js';e.onerror=()=>loadThree.p=null;document.head.append(e)}
 function start(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume?.()}catch{}
- SHOW=null;$('ly').hidden=true;Scene3D.stop();tvShow=null;loadThree();reset();S.on=1;for(const k in keys)delete keys[k];$('t').hidden=$('e').hidden=$('b').hidden=true;$('hud').hidden=false;
+ SHOW=null;$('ly').hidden=$('jp').hidden=true;Scene3D.stop();tvShow=null;loadThree();reset();S.on=1;for(const k in keys)delete keys[k];$('t').hidden=$('e').hidden=$('b').hidden=true;$('hud').hidden=false;
  panel('13:00　上野公園','満開。どこを見ても人、人、人。\nなんとかシートは広げたものの、まだ部員だけで静かに飲んでいる。\n\n名前の出ている人をタップすると、声をかけに行ける。相手によって、効く誘い方は違う。\n目標は、にぎやかな宴会にすること。時計は何をしていても進み続け、1組と話し終えると30分たつ。',[['声をかけに行く',close,'','k']])}
 $('go').onclick=$('re').onclick=start;
 function spawn(){const w=S.n.filter(n=>!TYPES[n.k].sit);if(w.length>=8)return;const o=Object.keys(TYPES).filter(k=>{const T=TYPES[k];return!T.sit&&!S.done[k]&&!w.some(n=>n.k===k)&&S.t>=(T.from||0)&&S.t<(T.to||9999)});if(!o.length)return;const d=Math.random()<.5?1:-1,k=o[Math.floor(Math.random()*o.length)];S.n.push(mk(k,d>0?-40:W+40,rnd(408,474),d))}
