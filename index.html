@@ -633,7 +633,7 @@ $('snd').onclick=()=>{snd=!snd;if(sbus)sbus.gain.value=snd?1.1:0;if(bus&&AC)bus.
 function loadThree(){if(window.THREE||loadThree.p)return;const e=loadThree.p=document.createElement('script');e.src='lib/three.min.js';e.onerror=()=>loadThree.p=null;document.head.append(e)}
 function start(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume?.()}catch{}
  SHOW=null;$('ly').hidden=true;Scene3D.stop();tvShow=null;loadThree();reset();S.on=1;for(const k in keys)delete keys[k];$('t').hidden=$('e').hidden=$('b').hidden=true;$('hud').hidden=false;
- panel('13:00　上野公園','満開。どこを見ても人、人、人。\nなんとかシートは広げたものの、まだ部員だけで静かに飲んでいる。\n\n名前の出ている人をタップすると、声をかけに行ける。相手によって、効く誘い方は違う。\n目標は、にぎやかな宴会にすること。迷惑度が高いと、夜の取材が厳しくなる。\n時計は何をしていても進み続け、1組と話し終えると30分たつ。',[['声をかけに行く',close,'','k']])}
+ panel('13:00　上野公園','満開。どこを見ても人、人、人。\nなんとかシートは広げたものの、まだ部員だけで静かに飲んでいる。\n\n名前の出ている人をタップすると、声をかけに行ける。相手によって、効く誘い方は違う。\n目標は、にぎやかな宴会にすること。時計は何をしていても進み続け、1組と話し終えると30分たつ。',[['声をかけに行く',close,'','k']])}
 $('go').onclick=$('re').onclick=start;
 function spawn(){const w=S.n.filter(n=>!TYPES[n.k].sit);if(w.length>=8)return;const o=Object.keys(TYPES).filter(k=>{const T=TYPES[k];return!T.sit&&!S.done[k]&&!w.some(n=>n.k===k)&&S.t>=(T.from||0)&&S.t<(T.to||9999)});if(!o.length)return;const d=Math.random()<.5?1:-1,k=o[Math.floor(Math.random()*o.length)];S.n.push(mk(k,d>0?-40:W+40,rnd(408,474),d))}
 function step(dt){
